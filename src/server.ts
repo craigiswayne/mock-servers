@@ -6,11 +6,14 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import {WhatsAppController} from './controllers/hattie/whatsapp/whatsapp.controller';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+new WhatsAppController(app);
 
 /**
  * Example Express Rest API endpoints can be defined here.
