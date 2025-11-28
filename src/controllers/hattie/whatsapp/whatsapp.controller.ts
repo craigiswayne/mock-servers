@@ -1,8 +1,5 @@
-import { Express, Request, Response } from 'express';
-import {dirname} from 'node:path';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
-import {join} from 'node:path';
 import {faker} from '@faker-js/faker';
+import {BaseController} from '../../base.controller';
 
 interface WhatsAppChat {
   id: string;
@@ -14,13 +11,10 @@ interface WhatsAppChat {
   isOnline: boolean;
 }
 
-export class WhatsAppController {
+export class WhatsAppController extends BaseController<WhatsAppChat>{
 
-  private readonly endpoint = '/mock/hattie/whatsapp'
-  private readonly app: Express
-  constructor(app: Express) {
-    this.app = app
-    this.register()
+  protected get endpoint(): string {
+    return '/mock/hattie/whatsapp';
   }
 
   public generate(count: number = 15): WhatsAppChat[] {
@@ -48,26 +42,4 @@ export class WhatsAppController {
   //
   //   return hash;
   // }
-
-  public register(): void {
-    this.app.get(this.endpoint, (req: Request, res: Response<WhatsAppChat[] | { error: string }> ) => {
-      const cache_path = join(process.cwd(), `./.cache/${req.url}/${req.method.toLowerCase()}.json`);
-      const cache_path_directory = dirname(cache_path);
-
-      try {
-        if (existsSync(cache_path)) {
-          const fileData = readFileSync(cache_path, 'utf-8');
-          res.json(JSON.parse(fileData));
-        } else {
-          mkdirSync(cache_path_directory, {recursive: true});
-          const generated_data = this.generate();
-          writeFileSync(cache_path, JSON.stringify(generated_data, null, 2));
-          res.json(generated_data);
-        }
-      } catch (error) {
-        console.error('Mock DB Error:', error);
-        res.status(500).json({error: 'Failed to handle mock data'});
-      }
-    });
-  }
 }
