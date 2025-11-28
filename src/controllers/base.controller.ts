@@ -7,31 +7,49 @@ export abstract class BaseController<T> {
   protected readonly app: Express;
   protected abstract endpoint: string
 
-  abstract generate(): T[]
+  protected abstract generate_list_data(): T
+  protected abstract find_one(request: Request): any
 
   constructor(app: Express) {
     this.app = app
-    this.register_endpoint()
+    this.register_list_endpoint()
+    this.register_get_endpoint()
   }
 
-  public register_endpoint(): void {
-    this.app.get(this.endpoint, (req: Request, res: Response<T[] | { error: string }> ) => {
-      const cache_path = join(process.cwd(), `./.cache/${req.url}/${req.method.toLowerCase()}.json`);
-      const cache_path_directory = dirname(cache_path);
+  protected get_list_data(): T {
+    const cache_path = join(process.cwd(), `./.cache/${this.endpoint}/list.json`);
+    const cache_path_directory = dirname(cache_path);
+    if (existsSync(cache_path)) {
+      const fileData = readFileSync(cache_path, 'utf-8');
+      return JSON.parse(fileData)
+    } else {
+      mkdirSync(cache_path_directory, {recursive: true});
+      const generated_data = this.generate_list_data();
+      writeFileSync(cache_path, JSON.stringify(generated_data, null, 2));
+      return generated_data;
+    }
+  }
 
-      try {
-        if (existsSync(cache_path)) {
-          const fileData = readFileSync(cache_path, 'utf-8');
-          res.json(JSON.parse(fileData));
-        } else {
-          mkdirSync(cache_path_directory, {recursive: true});
-          const generated_data = this.generate();
-          writeFileSync(cache_path, JSON.stringify(generated_data, null, 2));
-          res.json(generated_data);
-        }
-      } catch (error) {
-        console.error('Mock DB Error:', error);
-        res.status(500).json({error: 'Failed to handle mock data'});
+  public register_list_endpoint(): void {
+    this.app.get(this.endpoint, (req: Request, res: Response<T | { error: string }> ) => {
+      res.json(this.get_list_data())
+    });
+  }
+
+  public register_get_endpoint(): void {
+    this.app.get(`${this.endpoint}/:id`, (req, res) => {
+      const id = req.params.id;
+
+      if (isNaN(Number(id))) {
+        res.status(400).send('Invalid ID');
+        return;
+      }
+
+      const found_item = this.find_one(req)
+      if(found_item) {
+        res.status(200).send(found_item);
+      } else {
+        res.status(204).send();
       }
     });
   }
