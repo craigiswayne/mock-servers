@@ -38,7 +38,6 @@ export class WhatsAppController extends BaseController<WhatsAppResponse> {
     return {
       id: faker.number.int({min: 1, max: 100}),
       userId: faker.number.int({min: Math.min(...allUserIDs), max: Math.max(...allUserIDs)}),
-      unseenMsgs: faker.number.int({min: 0, max: messages.length}),
       messages: messages
     }
   }

@@ -26,7 +26,6 @@ export interface ChatContact {
 export interface Chat {
   id: number
   userId: number
-  unseenMsgs: number
   messages: ChatMessage[]
 }
 
@@ -43,7 +42,6 @@ export interface ChatMessage {
 
 export interface ChatOut {
   id: Chat['id']
-  unseenMsgs: Chat['unseenMsgs']
   messages: ChatMessage[]
 
   // @ts-expect-error Indexed Access Types
