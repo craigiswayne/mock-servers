@@ -9,6 +9,7 @@ export abstract class BaseController<T> {
 
   protected abstract generate_list_data(): T
   protected abstract find_one(request: Request): any
+  protected abstract filter_data(data: T, query: string): T;
 
   constructor(app: Express) {
     this.app = app
@@ -31,8 +32,18 @@ export abstract class BaseController<T> {
   }
 
   public register_list_endpoint(): void {
-    this.app.get(this.endpoint, (req: Request, res: Response<T | { error: string }> ) => {
-      res.json(this.get_list_data())
+    this.app.get(this.endpoint, (req: Request, res: Response<T> ) => {
+      const all_data = this.get_list_data();
+
+      const search_query = req.query['q'] as string
+
+      if (search_query) {
+        console.log(`Searching for: ${search_query}`);
+        const filtered_results = this.filter_data(all_data, search_query);
+        res.json(filtered_results);
+      } else {
+        res.json(all_data);
+      }
     });
   }
 
